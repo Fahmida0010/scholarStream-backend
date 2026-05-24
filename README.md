@@ -1,4 +1,4 @@
-website live link : https://cheerful-beijinho-1ae898.netlify.app
+website live link : https://scholarstreamfrontend.vercel.app
 Admin_Email:	tasni@gmail.com
 Admin_Password : Tasni26@#
 Moderator_Email :	diana@gmail.com
