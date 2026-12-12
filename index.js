@@ -1,7 +1,7 @@
 const express = require("express")
 const cors = require("cors");
- const bcrypt = require("bcrypt");
- const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 require("dotenv").config()
 const { MongoClient, ServerApiVersion } = require("mongodb");
 const app = express();
@@ -22,8 +22,8 @@ admin.initializeApp({
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
 // Middlewares//
-const allowedOrigins = process.env.VITE_API_URL
-  ? process.env.VITE_API_URL.split(",").map((url) => url.trim().replace(/\/+$/, ""))
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",").map((url) => url.trim().replace(/\/+$/, ""))
   : [];
 
 const corsOptions = {
