@@ -22,18 +22,25 @@ admin.initializeApp({
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
 // Middlewares//
+const allowedOrigins = process.env.VITE_API_URL
+  ? process.env.VITE_API_URL.split(",").map((url) => url.trim().replace(/\/+$/, ""))
+  : [];
+
 const corsOptions = {
-  origin: [
-    "http://localhost:5173",
-    "https://scholar-stream-frontend.vercel.app"
-  ],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization"],
 };
 
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
+app.options("/{*splat}", cors(corsOptions));
  app.use(express.json());
 
 
