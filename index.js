@@ -21,12 +21,10 @@ admin.initializeApp({
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
-// Middlewares
+// Middlewares//
 app.use(cors({
   origin: [
     "http://localhost:5173",
-    "http://localhost:5174",
-    "https://scholarstream-30de1.web.app",
     "https://scholar-stream-frontend.vercel.app"
 
   ],
