@@ -22,15 +22,18 @@ admin.initializeApp({
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
 // Middlewares//
-app.use(cors({
+const corsOptions = {
   origin: [
     "http://localhost:5173",
     "https://scholar-stream-frontend.vercel.app"
-
   ],
   credentials: true,
-})
-);
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
  app.use(express.json());
 
 
