@@ -27,7 +27,7 @@ app.use(cors({
     "http://localhost:5173",
     "http://localhost:5174",
     "https://scholarstream-30de1.web.app",
-     "https://cheerful-beijinho-1ae898.netlify.app"
+     "https://scholar-stream-frontend.vercel.app"
 
   ],
   credentials: true,
