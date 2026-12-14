@@ -22,15 +22,19 @@ admin.initializeApp({
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
 // Middlewares//
-
 const allowedOrigins = (process.env.CLIENT_DOMAIN || "")
   .split(",")
   .map((url) => url.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
+const originsToAllow =
+  allowedOrigins.length > 0
+    ? allowedOrigins
+    : ["https://scholar-stream-frontend.vercel.app"];
+
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: originsToAllow,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
