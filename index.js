@@ -10,6 +10,48 @@ const { ObjectId } = require("mongodb");
 const admin = require("firebase-admin");
 
 
+const { GoogleGenAI } = require("@google/genai");
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+// AI Chatbot Route
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { message, history = [] } = req.body;
+
+    if (!message || !message.trim()) {
+      return res.status(400).json({ error: "Message is required" });
+    }
+
+    const formattedHistory = Array.isArray(history)
+      ? history.map((msg) => ({
+          role: msg.sender === "user" ? "user" : "model",
+          parts: [{ text: msg.text }],
+        }))
+      : [];
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: [
+        ...formattedHistory,
+        {
+          role: "user",
+          parts: [{ text: message }],
+        },
+      ],
+      config: {
+        systemInstruction:
+          "You are ScholarStream AI Assistant. Help students find scholarships, understand eligibility, application steps, deadlines, documents (SOP, LOR, transcripts, IELTS/TOEFL), and use the ScholarStream platform. Keep answers clear, helpful, and concise. Reply in the same language the user uses (Bangla or English).",
+      },
+    });
+
+    res.json({ reply: response.text });
+  } catch (error) {
+    console.error("AI Chat Error:", error);
+    res.status(500).json({ error: "Failed to generate AI response" });
+  }
+});
+
+//alada code firevase admin initialize
 const decoded= Buffer.from(process.env.FB_SERVICE_KEY, "base64")
 .toString ("utf8");
 const serviceAccount = JSON.parse(decoded);
