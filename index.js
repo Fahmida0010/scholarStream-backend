@@ -21,7 +21,7 @@ admin.initializeApp({
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
-// Middlewares//
+// Middlewares code//
 const allowedOrigins = (process.env.CLIENT_DOMAIN || "")
   .split(",")
   .map((url) => url.trim().replace(/\/+$/, ""))
