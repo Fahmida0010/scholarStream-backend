@@ -13,6 +13,44 @@ const admin = require("firebase-admin");
 const { GoogleGenAI } = require("@google/genai");
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
+// // AI Chatbot Route
+// app.post("/api/chat", async (req, res) => {
+//   try {
+//     const { message, history = [] } = req.body;
+
+//     if (!message || !message.trim()) {
+//       return res.status(400).json({ error: "Message is required" });
+//     }
+
+//     const formattedHistory = Array.isArray(history)
+//       ? history.map((msg) => ({
+//           role: msg.sender === "user" ? "user" : "model",
+//           parts: [{ text: msg.text }],
+//         }))
+//       : [];
+
+//     const response = await ai.models.generateContent({
+//       model: "gemini-3.8-flash",
+//       contents: [
+//         ...formattedHistory,
+//         {
+//           role: "user",
+//           parts: [{ text: message }],
+//         },
+//       ],
+//       config: {
+//         systemInstruction:
+//           "You are ScholarStream AI Assistant. Help students find scholarships, understand eligibility, application steps, deadlines, documents (SOP, LOR, transcripts, IELTS/TOEFL), and use the ScholarStream platform. Keep answers clear, helpful, and concise. Reply in the same language the user uses (Bangla or English).",
+//       },
+//     });
+
+//     res.json({ reply: response.text });
+//   } catch (error) {
+//     console.error("AI Chat Error:", error);
+//     res.status(500).json({ error: "Failed to generate AI response" });
+//   }
+// });
+
 // AI Chatbot Route
 app.post("/api/chat", async (req, res) => {
   try {
@@ -23,14 +61,33 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const formattedHistory = Array.isArray(history)
-      ? history.map((msg) => ({
-          role: msg.sender === "user" ? "user" : "model",
-          parts: [{ text: msg.text }],
-        }))
+      ? history
+          .filter((msg) => msg && typeof msg.text === "string" && msg.text.trim())
+          .map((msg) => ({
+            role: msg.sender === "user" ? "user" : "model",
+            parts: [{ text: msg.text }],
+          }))
       : [];
 
+    const systemInstruction = `
+You are ScholarStream AI Assistant, a friendly and helpful guide for students using the ScholarStream scholarship platform.
+
+How You Help Students:
+- Finding Scholarships: Guide students to browse, search, filter, and sort scholarships and view full scholarship details (eligibility, deadlines, required documents like SOP, LOR, transcripts, IELTS/TOEFL).
+- Account & Login: Explain how to sign up or log in using email/password or Google Login.
+- Applying & Payment: Explain step-by-step how to apply online and complete the application fee payment securely via Stripe. Mention that application status updates automatically after payment.
+- Tracking & Reviews: Guide students to use their Student Dashboard to track application status, read moderator feedback, and write reviews.
+- General Platform Help: If a user asks about moderator or admin tasks, explain briefly that moderators review applications and provide feedback, while admins manage scholarships and users.
+
+Response Rules:
+- Keep answers clear, concise, practical, and easy for students to follow.
+- Never share passwords, internal credentials, or private admin information.
+- Do not include unnecessary technical details (like tech stack or repository links) unless the user specifically asks.
+- Reply in the same language the user uses (Bangla or English).
+`.trim();
+
     const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
+      model: "gemini-2.5-flash",
       contents: [
         ...formattedHistory,
         {
@@ -39,8 +96,7 @@ app.post("/api/chat", async (req, res) => {
         },
       ],
       config: {
-        systemInstruction:
-          "You are ScholarStream AI Assistant. Help students find scholarships, understand eligibility, application steps, deadlines, documents (SOP, LOR, transcripts, IELTS/TOEFL), and use the ScholarStream platform. Keep answers clear, helpful, and concise. Reply in the same language the user uses (Bangla or English).",
+        systemInstruction,
       },
     });
 
